@@ -50,7 +50,7 @@
 
   /* ---------- 右侧锚点 ---------- */
   .rail{
-    position:fixed; right:18px; top:50%; transform:translateY(-50%); z-index:20;
+    position:fixed; right:18px; top:calc(50% - 20px); transform:translateY(-50%); z-index:20;
     display:flex; flex-direction:column; gap:2px;
   }
   .rail a{
@@ -63,17 +63,15 @@
   .rail a .rt{display:none; font-size:12px}
   .rail:hover a .rt{display:inline}
   @media (min-width:1320px){ .rail a .rt{display:inline} }
-  .rail:hover{
-    background:#FFF; border-radius:10px; padding:6px 0;
-    box-shadow:0 0 0 1px var(--n3), 0 8px 24px rgba(48,49,51,.10);
-  }
+  .rail:hover{background:transparent; border-radius:0; padding:0; box-shadow:none}
+  .rail:hover a:not(.on):not(:hover){color:var(--n6)}
   .rail a:hover{color:var(--b7); background:#F2F8FF}
   .rail a.on{color:var(--b6); background:#EAF4FF}
   .rail a.on .rn, .rail a.on .rt{font-weight:600}
   @media (max-width:1219px){ .rail{display:none} }
 
   /* ---------- 分区 ---------- */
-  main{padding:46px 0 10px}
+  main.wrap{padding-top:46px; padding-bottom:10px}
   section{margin-bottom:40px; scroll-margin-top:24px}
   .shead{display:flex; align-items:baseline; gap:10px; margin-bottom:4px}
   .shead .no{
@@ -85,7 +83,6 @@
     margin-left:2px; padding:0 6px; border-radius:4px; background:var(--n2);
     color:var(--n6); font-size:11px; line-height:18px; font-weight:500;
   }
-  .sdesc{margin:0 0 16px 26px; color:var(--n6); font-size:12.5px; line-height:20px}
 
   /* ---------- 二级分类（其他文件） ---------- */
   .subgroup+.subgroup{margin-top:28px}
@@ -321,7 +318,6 @@
     .topbar h1{font-size:20px; line-height:30px}
     .topbar h1 .proj{font-size:14px; line-height:20px}
     .grid{grid-template-columns:1fr}
-    .sdesc{margin-left:0}
     .daygroup{flex-direction:column; gap:8px}
     .dg-left{flex:0 0 auto; display:flex; align-items:baseline; gap:8px}
   }
@@ -348,7 +344,10 @@
     background:var(--card); box-shadow:var(--shadow); overflow:hidden;
     transition:border-color .18s, box-shadow .18s, opacity .18s}
   .d-card:hover{border-color:var(--b6); box-shadow:var(--shadow-h)}
-  .d-stack.is-open .d-card{opacity:0; pointer-events:none}
+  .d-stack.is-open .d-card{opacity:0; transform:translateY(-8px); pointer-events:none;
+    transition:opacity .22s ease, transform .28s ease}
+.d-stack.is-open.is-closing .d-card{opacity:1; transform:translateY(0);
+    transition:opacity .22s ease .36s, transform .58s cubic-bezier(.22,.61,.36,1)}
   .d-stack.is-multi{cursor:pointer}
 
   /* 主图：当前版本，点它直接打开文件 */
@@ -376,6 +375,8 @@
     background:none; border:0; font:inherit; color:inherit; text-align:left;
     text-decoration:none; cursor:pointer; transition:background .15s}
   .d-bar:hover{background:var(--n1)}
+  .d-bar:focus{outline:none}
+  .d-bar:focus-visible{outline:2px solid var(--b6); outline-offset:-2px; border-radius:8px}
   .d-bar b{flex:1 1 auto; font-size:13px; line-height:20px; font-weight:600; color:var(--n8);
     min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .d-bar .pill{flex:0 0 auto}
@@ -405,7 +406,9 @@
   .dfan.on .dfan-veil{opacity:1}
 
   .dfan-folder{position:absolute; z-index:60; transform-origin:top center;
-    transition:transform .40s cubic-bezier(.2,.7,.3,1)}
+    transition:transform .40s cubic-bezier(.2,.7,.3,1), opacity .22s ease}
+.dfan.closing .dfan-folder{opacity:0;
+    transition:transform .58s cubic-bezier(.22,.61,.36,1), opacity .22s ease .36s}
   .dfan-folder .d-card{box-shadow:0 26px 60px rgba(48,49,51,.28)}
   .dfan-folder .d-bar{cursor:default}
   .dfan-folder .d-bar:hover{background:none}
@@ -542,6 +545,7 @@
   .ds-m{flex:0 0 auto; color:var(--n5); font-size:11px; font-variant-numeric:tabular-nums}
   @media (prefers-reduced-motion: reduce){
     .dfan-folder,.dfan-item,.dfan-veil,.dfan-in{transition-duration:.01ms !important}
+    .dfan.closing .dfan-folder,.d-stack.is-open.is-closing .d-card{transition-delay:0s !important}
   }
 
   /* ---------- 01 主稿：一张卡 + 右侧说明 ---------- */
@@ -562,6 +566,29 @@
   @media (max-width:640px){
     .d-grid{grid-template-columns:1fr}
   }
+
+
+  /* 方案 B：以标题色带和连续底框把每个一级区块收在同一面板中 */
+  main.wrap{max-width:1080px; padding-top:38px}
+  section{margin-bottom:20px; padding:0; border:1px solid var(--n3); border-radius:12px;
+    background:#FFF; box-shadow:var(--shadow); overflow:hidden}
+  section>.shead{display:flex; align-items:center; gap:10px; margin:0; padding:10px 14px;
+    background:#EAF4FF; border-bottom:1px solid #D6EAFF}
+  section>.shead .no{font-size:11px}
+  section>.shead h2{font-size:15px; line-height:24px}
+  section>.shead .count{background:#DCEEFF}
+  section>.lead, section>.d-grid{padding:20px 14px}
+  section>.lead{grid-template-columns:270px minmax(0,1fr); gap:20px}
+  section>.lead .lead-side{padding-top:0}
+  section.collapsible .sec-inner{padding:0 14px}
+  section.collapsible.open .sec-inner{padding:20px 14px}
+  @media (max-width:860px){
+    section>.lead{grid-template-columns:minmax(0,1fr); gap:14px}
+  }
+  @media (max-width:640px){
+    section>.lead, section>.d-grid{padding:14px 12px}
+  }
+
 </style>
 </head><body>
 
@@ -570,7 +597,7 @@
     <div class="crumb"><span>工业 AI 平台</span><i>/</i><span>文件不迷路</span><i>/</i><span>智能数据预测</span></div>
     <!-- 项目名：按实际项目替换「智能数据预测」，同步改 <title> 与面包屑末项 -->
     <h1>文件不迷路<span class="proj">（智能数据预测）</span><span class="vchip">层叠 2</span></h1>
-    <p class="sub">2026-11-16 — 2026-11-20　·　12 个产出文件（2.27 MB）　·　37 份迭代快照（34.6 MB）　·　另 8 项输入与参考<br>文件卡片统一为「层叠 2」：最新版是唯一实体卡，点开旧版沿弧线扇形展开</p>
+    <p class="sub">本页为文件关系示例　·　业务文件与缩略图不随 Skill 仓库保存<br>保留分类、版本与相对链接关系；链接目标需在原项目目录中存在才能打开</p>
 
     <div class="quick">
       <a class="qbtn primary" href="./智能数据预测设计稿-20261117-v1.html" target="_blank">
@@ -588,8 +615,10 @@
 <nav class="rail" aria-label="页面锚点">
   <a href="#s1"><span class="rn">01</span><span class="rt">设计主稿</span></a>
   <a href="#s2"><span class="rn">02</span><span class="rt">模块方案优化</span></a>
-  <a href="#s3"><span class="rn">03</span><span class="rt">版本迭代轨迹</span></a>
-  <a href="#s4"><span class="rn">04</span><span class="rt">其他文件</span></a>
+  <a href="#s3"><span class="rn">03</span><span class="rt">产品原型</span></a>
+  <a href="#s4"><span class="rn">04</span><span class="rt">设计规范参考</span></a>
+  <a href="#s5"><span class="rn">05</span><span class="rt">其他文件</span></a>
+  <a href="#s6"><span class="rn">06</span><span class="rt">版本迭代轨迹</span></a>
 </nav>
 
 <main class="wrap">
@@ -597,7 +626,6 @@
   <!-- 01 设计主稿 -->
   <section id="s1">
     <div class="shead"><span class="no">01</span><h2>设计主稿</h2><span class="count">1 个文件</span></div>
-    <p class="sdesc">整份需求只维护这一个 HTML，所有迭代都落在它身上。单文件自包含，双击 file:// 即可渲染。</p>
 
     <div class="lead">
       <div class="d-grid" id="gMain" style="grid-template-columns:1fr"></div>
@@ -612,22 +640,72 @@
     </div>
   </section>
 
-  <!-- 02 部件优化方案（模块 = 层叠 2 卡片，点开扇形展开历史版本） -->
+  <!-- 02 模块方案优化（模块卡片保留历史版本） -->
   <section id="s2">
     <div class="shead"><span class="no">02</span><h2>模块方案优化</h2><span class="count">6 个模块 · 9 份方案</span></div>
-    <p class="sdesc">按部件模块分组。<strong>主图</strong>打开当前版本，<strong>卡片任意其它位置</strong>展开历史版本——旧版沿弧线向上扇形铺开、其余压暗；悬停任一张可删除，删除后 7 天内可撤回。</p>
 
     <div class="d-grid" id="gMods"></div>
   </section>
 
-  <!-- 03 版本轨迹（默认收起） -->
-  <section id="s3" class="collapsible">
-    <div class="shead" role="button" tabindex="0" aria-expanded="false" aria-controls="s3-body">
-      <span class="no">03</span><h2>版本迭代轨迹</h2><span class="count">37 份快照</span>
+  <!-- 03 产品原型 -->
+  <section id="s3">
+    <div class="shead"><span class="no">03</span><h2>产品原型</h2><span class="count">1 条流程</span></div>
+    <div class="d-grid" id="gProto"></div>
+  </section>
+
+  <!-- 04 设计规范参考（默认收起） -->
+  <section id="s4" class="collapsible">
+    <div class="shead" role="button" tabindex="0" aria-expanded="false" aria-controls="s4-body">
+      <span class="no">04</span><h2>设计规范参考</h2><span class="count">2 项参考</span>
       <span class="chev"><svg viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3.5 5.5L7 9l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </div>
-    <p class="sdesc">每轮改动前自动存一份「改动前」快照，都能独立打开对照。按天归档，点标签直接开快照。默认收起，点标题展开。</p>
-    <div class="sec-body" id="s3-body">
+    <div class="sec-body" id="s4-body"><div class="sec-inner">
+      <div class="d-grid" id="gRefs"></div>
+    </div></div>
+  </section>
+
+  <!-- 05 其他文件（默认收起） -->
+  <section id="s5" class="collapsible">
+    <div class="shead" role="button" tabindex="0" aria-expanded="false" aria-controls="s5-body">
+      <span class="no">05</span><h2>其他文件</h2><span class="count">7 项 · 3 类</span>
+      <span class="chev"><svg viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3.5 5.5L7 9l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="sec-body" id="s5-body"><div class="sec-inner">
+
+    <div class="subgroup">
+      <div class="subhead"><h3>测试数据</h3><span class="scount">2 个文件</span></div>
+      <p class="subdesc">跑通「上传文件 → 核对数据」链路用的样例，133 天连续日度良率，与主稿里的 119 条匹配记录同源口径。</p>
+      <div class="d-grid" id="d-g5a"></div>
+    </div>
+
+    <div class="subgroup">
+      <div class="subhead"><h3>需求输入</h3><span class="scount">1 个文件</span></div>
+      <p class="subdesc">索引关系示例：对话开始时收到的原始材料。业务原件未随 Skill 仓库保存。</p>
+      <div class="d-grid" id="d-g5b"></div>
+      <div style="margin-top:12px">
+        <div class="note blue">
+          <svg viewBox="0 0 15 15" fill="none"><path d="M7.5 1.8l5.2 2v4.3c0 3-2.1 5.4-5.2 6.4-3.1-1-5.2-3.4-5.2-6.4V3.8l5.2-2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path></svg>
+          <span>对话内还产出过三张分析图（用户旅程图、功能信息架构图、任务流程图），是内联渲染的可视化，没有落成独立文件；需要的话可以补导出成 SVG / PNG。</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="subgroup">
+      <div class="subhead"><h3>中间产物与工具</h3><span class="scount">4 项</span></div>
+      <p class="subdesc">保留能帮助回看实现过程、复用构建方式的中间页面与工具材料。</p>
+      <div class="d-grid" id="d-g5c"></div>
+    </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 版本迭代轨迹（默认收起） -->
+  <section id="s6" class="collapsible">
+    <div class="shead" role="button" tabindex="0" aria-expanded="false" aria-controls="s6-body">
+      <span class="no">06</span><h2>版本迭代轨迹</h2><span class="count">37 份快照</span>
+      <span class="chev"><svg viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3.5 5.5L7 9l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    <div class="sec-body" id="s6-body">
       <div class="sec-inner">
 
     <div class="daygroup">
@@ -713,36 +791,6 @@
     </div>
   </section>
 
-  <!-- 04 其他文件（测试数据 / 需求输入 / 参考与中间产物） -->
-  <section id="s4">
-    <div class="shead"><span class="no">04</span><h2>其他文件</h2><span class="count">10 个文件 · 3 类</span></div>
-    <p class="sdesc">不并入主稿、也不属于模块方案的其余产出：跑通链路用的样例数据、对话开始时收到的原始材料、样式参照与构建脚本。卡片样式与 01 / 02 完全一致。</p>
-
-    <div class="subgroup">
-      <div class="subhead"><h3>测试数据</h3><span class="scount">2 个文件</span></div>
-      <p class="subdesc">跑通「上传文件 → 核对数据」链路用的样例，133 天连续日度良率，与主稿里的 119 条匹配记录同源口径。</p>
-      <div class="d-grid" id="d-g4a"></div>
-    </div>
-
-    <div class="subgroup">
-      <div class="subhead"><h3>需求输入</h3><span class="scount">2 个文件</span></div>
-      <p class="subdesc">对话开始时收到的原始材料。原件在桌面原目录只读、未做修改，此处为归档副本，便于离线查阅。</p>
-      <div class="d-grid" id="d-g4b"></div>
-      <div style="margin-top:12px">
-        <div class="note blue">
-          <svg viewBox="0 0 15 15" fill="none"><path d="M7.5 1.8l5.2 2v4.3c0 3-2.1 5.4-5.2 6.4-3.1-1-5.2-3.4-5.2-6.4V3.8l5.2-2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path></svg>
-          <span>对话内还产出过三张分析图（用户旅程图、功能信息架构图、任务流程图），是内联渲染的可视化，没有落成独立文件；需要的话可以补导出成 SVG / PNG。</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="subgroup">
-      <div class="subhead"><h3>参考与中间产物</h3><span class="scount">6 个文件</span></div>
-      <p class="subdesc">在线参考、样式参照物与构建脚本。不是交付物，但重做同类改动时会用到。</p>
-      <div class="d-grid" id="d-g4c"></div>
-    </div>
-  </section>
-
 </main>
 
 <!-- 层叠 2 的浮层：蒙层 / 卡片副本 / 扇形层 / 撤回条 / 删除确认 -->
@@ -768,7 +816,7 @@
 (function(){
   'use strict';
 
-  /* 缩略图：与旧版索引页同一套 thumbs/，没有缩略图的文件用扩展名占位 */
+  /* 缩略图按原项目目录中的 thumbs/ 相对路径读取；仓库不打包缩略图 */
   var T = function(f){ return './thumbs/' + encodeURIComponent(f) + '.jpg'; };
   var CHEV = '<svg viewBox="0 0 14 14" fill="none" width="11" height="11"><path d="M3.5 5.5L7 9l3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var ARROW = '<svg viewBox="0 0 12 12" fill="none" width="11" height="11"><path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.6M8.5 3.5v3.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -784,7 +832,7 @@
     id:'main', name:'智能数据预测设计稿', status:'主交付', tone:'blue', note:'整份需求唯一交付稿，所有迭代都合并落在这一个文件上。',
     versions:[
       { v:'v1', title:'设计稿-20261117-v1', href:'./智能数据预测设计稿-20261117-v1.html',
-        date:'11-20', size:'1093 KB', thumb:'智能数据预测设计稿-20261117-v1', ext:'HTML',
+        date:'11-20', size:'1093 KB', ext:'HTML',
         note:'含 BOE 侧边导航、数据列表、对话页、条件确认卡、核对抽屉、上传弹窗、结果页三页签。' }
     ]
   };
@@ -794,7 +842,7 @@
       note:'同一张卡片的信息精简四版，C 分组重排已落地。',
       versions:[
         { v:'v1', title:'优化方案-20261119', href:'./智能数据预测-确认预测条件卡片-优化方案-20261119.html',
-          date:'11-19', size:'68.4 KB', thumb:'智能数据预测-确认预测条件卡片-优化方案-20261119', ext:'HTML',
+          date:'11-19', size:'68.4 KB', ext:'HTML',
           note:'A 精简去重、B 摘要优先、C 分组重排（已落地）、D 推荐 / 自定义。' }
       ] },
 
@@ -802,16 +850,16 @@
       note:'四版迭代到现在的滑选分界线形态，待合并回主稿。',
       versions:[
         { v:'v4', title:'不可选列样式-20261120', href:'./智能数据预测-核对数据与字段抽屉-不可选列样式-3方案-20261120.html',
-          date:'11-20', size:'45.6 KB', thumb:'智能数据预测-核对数据与字段抽屉-不可选列样式-3方案-20261120', ext:'HTML',
+          date:'11-20', size:'45.6 KB', ext:'HTML',
           note:'索引区固定，特征区与目标区共用一条可滑动分界线；特征是框选、目标单选。' },
         { v:'v3', title:'优化方案 v3-20261119', href:'./智能数据预测-核对数据与字段抽屉-优化方案-v3-20261119.html',
-          date:'11-20', size:'58.1 KB', thumb:'智能数据预测-核对数据与字段抽屉-优化方案-v3-20261119', ext:'HTML',
+          date:'11-20', size:'58.1 KB', ext:'HTML',
           note:'按原型业务重做：步骤 1 核对数据（表头滑选特征、设为目标），步骤 2 数据划分与验证。' },
         { v:'v2', title:'优化方案 v2-20261119', href:'./智能数据预测-核对数据抽屉-优化方案-v2-20261119.html',
-          date:'11-19', size:'32.7 KB', thumb:'智能数据预测-核对数据抽屉-优化方案-v2-20261119', ext:'HTML',
+          date:'11-19', size:'32.7 KB', ext:'HTML',
           note:'四版收窄：A 单页工作台、B 左侧字段 · 右侧数据、C 一屏确认、D 三步向导。' },
         { v:'v1', title:'优化方案 v1-20261119', href:'./智能数据预测-核对数据抽屉-优化方案-20261119.html',
-          date:'11-19', size:'44.4 KB', thumb:'智能数据预测-核对数据抽屉-优化方案-20261119', ext:'HTML',
+          date:'11-19', size:'44.4 KB', ext:'HTML',
           note:'第一版：同一份数据（11 列 / 119 条）在四种布局下的样子，四版共用一套勾选状态。' }
       ] },
 
@@ -819,7 +867,7 @@
       note:'对话流里「AR 良品产出量 · 预测结果」卡片的四种做法。',
       versions:[
         { v:'v1', title:'优化方案-20261120', href:'./智能数据预测-预测结果卡片-优化方案-20261120.html',
-          date:'11-20', size:'755.1 KB', thumb:'智能数据预测-预测结果卡片-优化方案-20261120', ext:'HTML',
+          date:'11-20', size:'755.1 KB', ext:'HTML',
           note:'A 结论前置、B 图 + 逐日表、C 极简摘要、D 历史衔接，卡宽统一 772。' }
       ] },
 
@@ -827,7 +875,7 @@
       note:'结果抽屉的信息分层四版，功能已按主稿补齐。',
       versions:[
         { v:'v1', title:'优化方案-20261119', href:'./智能数据预测-结果与建议抽屉-优化方案-20261119.html',
-          date:'11-20', size:'66.4 KB', thumb:'智能数据预测-结果与建议抽屉-优化方案-20261119', ext:'HTML',
+          date:'11-20', size:'66.4 KB', ext:'HTML',
           note:'A 结论前置、B 摘要卡 + 分段折叠、C 左栏导航、D 问答式；含版本切换与导出。' }
       ] },
 
@@ -835,7 +883,7 @@
       note:'上传弹窗的四种信息重排，A 单列收敛改动最小。',
       versions:[
         { v:'v1', title:'优化方案-20261119', href:'./智能数据预测-上传数据文件弹窗-优化方案-20261119.html',
-          date:'11-19', size:'48.5 KB', thumb:'智能数据预测-上传数据文件弹窗-优化方案-20261119', ext:'HTML',
+          date:'11-19', size:'48.5 KB', ext:'HTML',
           note:'A 单列收敛、B 双区分层、C 极简 + 二级、D 表格化。' }
       ] },
 
@@ -843,13 +891,31 @@
       note:'空对话页的引导四版，A 居中式引导已落地。',
       versions:[
         { v:'v1', title:'冷启动方案-20261118', href:'./智能数据预测-对话页冷启动方案-20261118.html',
-          date:'11-18', size:'53.7 KB', thumb:'智能数据预测-对话页冷启动方案-20261118', ext:'HTML',
+          date:'11-18', size:'53.7 KB', ext:'HTML',
           note:'A 居中式引导（已落地）、B 三段式填空、C 工作台式、D 示例预演。' }
       ] }
   ];
 
+  var PROTO = [
+        { id:'d-req', name:'需求原型 V1', status:'外部输入', tone:'gray',
+          note:'需求方给的原型，本次改造的源头；导航结构、业务流程、任务数据模型均以它为准。',
+          versions:[{ v:'v12', title:'智能数据预测-20261112-v12', href:'./需求输入/%E6%99%BA%E8%83%BD%E6%95%B0%E6%8D%AE%E9%A2%84%E6%B5%8B-20261112-v12(1).html',
+            date:'11-16', size:'771 KB', ext:'HTML', note:'归档副本。' }] }
+  ];
+
+  var REFS = [
+        { id:'d-sample', name:'对话模块样例', status:'一手来源', tone:'blue',
+          note:'对话消息流与输入框的原始设计样例，气泡、列宽、输入框尺寸与配色以此为准。',
+          versions:[{ v:'在线', title:'workbuddy.cn 资料库', href:'https://www.workbuddy.cn/space/d/qx7YJedDmf8j93Ji4TXE0I',
+            date:'11-17', size:'资料库网页', ext:'在线', note:'在线一手来源。' }] },
+        { id:'d-panelspec', name:'chat-panel-spec.html', status:'本地副本', tone:'gray',
+          note:'在线样例的本地 Pixso 导出稿，离线时量取尺寸、圆角、阴影与配色。',
+          versions:[{ v:'html', title:'chat-panel-spec', href:'./参考/chat-panel-spec.html',
+            date:'11-17', size:'3.92 MB', ext:'HTML', note:'本地副本。' }] }
+  ];
+
   var GROUPS = [
-    { id:'g4a', title:'测试数据', count:'2 个文件',
+    { id:'g5a', title:'测试数据', count:'2 个文件',
       desc:'跑通「上传文件 → 核对数据」链路用的样例，133 天连续日度良率，与主稿里的 119 条匹配记录同源口径。',
       items:[
         { id:'d-csv', name:'日度良率样例', status:'可直接上传', tone:'blue',
@@ -862,30 +928,18 @@
             date:'11-18', size:'0.7 KB', ext:'TXT', note:'配合 CSV 使用，不可训练。' }] }
       ] },
 
-    { id:'g4b', title:'需求输入', count:'2 个文件',
-      desc:'对话开始时收到的原始材料。原件在桌面原目录只读、未做修改，此处为归档副本，便于离线查阅。',
+    { id:'g5b', title:'需求输入', count:'1 个文件',
+      desc:'索引关系示例：对话开始时收到的原始材料。业务原件未随 Skill 仓库保存。',
       items:[
-        { id:'d-req', name:'需求原型 V1', status:'外部输入', tone:'gray',
-          note:'需求方给的原型，本次改造的源头；导航结构、业务流程、任务数据模型均以它为准。',
-          versions:[{ v:'v12', title:'智能数据预测-20261112-v12', href:'./需求输入/%E6%99%BA%E8%83%BD%E6%95%B0%E6%8D%AE%E9%A2%84%E6%B5%8B-20261112-v12(1).html',
-            date:'11-16', size:'771 KB', ext:'HTML', note:'归档副本。' }] },
         { id:'d-spec', name:'交互说明', status:'外部输入', tone:'gray',
           note:'字段口径、状态流转、各步骤的交互约定，需求讲解与验收的依据。',
           versions:[{ v:'v12', title:'智能数据预测-交互说明-20261112-v12', href:'./需求输入/%E6%99%BA%E8%83%BD%E6%95%B0%E6%8D%AE%E9%A2%84%E6%B5%8B-%E4%BA%A4%E4%BA%92%E8%AF%B4%E6%98%8E-20261112-v12(1).html',
             date:'11-16', size:'30.2 KB', ext:'HTML', note:'归档副本。' }] }
       ] },
 
-    { id:'g4c', title:'参考与中间产物', count:'6 个文件',
-      desc:'在线参考、样式参照物与构建脚本。不是交付物，但重做同类改动时会用到。',
+    { id:'g5c', title:'中间产物与工具', count:'4 项',
+      desc:'中间页面与构建工具，便于回看实现过程和复用改法。',
       items:[
-        { id:'d-sample', name:'对话模块样例', status:'一手来源', tone:'blue',
-          note:'对话消息流与输入框的原始设计样例，气泡、列宽、输入框尺寸与配色以此为准。',
-          versions:[{ v:'在线', title:'workbuddy.cn 资料库', href:'https://www.workbuddy.cn/space/d/qx7YJedDmf8j93Ji4TXE0I',
-            date:'11-17', size:'资料库网页', ext:'在线', note:'在线一手来源。' }] },
-        { id:'d-panelspec', name:'chat-panel-spec.html', status:'本地副本', tone:'gray',
-          note:'在线样例的本地 Pixso 导出稿，离线时量取尺寸、圆角、阴影与配色。',
-          versions:[{ v:'html', title:'chat-panel-spec', href:'./参考/chat-panel-spec.html',
-            date:'11-17', size:'3.92 MB', ext:'HTML', note:'本地副本。' }] },
         { id:'d-split', name:'build-split.py', status:'已停用', tone:'gray',
           note:'拆分构建脚本：以主稿为源注入 PAGE_MODE，拆分已废弃，脚本留作参考。',
           versions:[{ v:'py', title:'build-split', href:'./参考/build-split.py',
@@ -910,10 +964,13 @@
       ] }
   ];
 
+
   /* ---------------- 卡片渲染 ---------------- */
   function allG(){
     var out = [MAIN];
     MODS.forEach(function(g){ out.push(g); });
+    PROTO.forEach(function(g){ out.push(g); });
+    REFS.forEach(function(g){ out.push(g); });
     GROUPS.forEach(function(gr){ gr.items.forEach(function(g){ out.push(g); }); });
     return out;
   }
@@ -969,6 +1026,8 @@
 
   paint(document.getElementById('gMain'), [MAIN]);
   paint(document.getElementById('gMods'), MODS);
+  paint(document.getElementById('gProto'), PROTO);
+  paint(document.getElementById('gRefs'), REFS);
   GROUPS.forEach(function(gr){
     var host = document.getElementById('d-' + gr.id);
     if (host) paint(host, gr.items);
@@ -1320,14 +1379,17 @@
     var stack = dOpen; dOpen = null;
     dfanAskClose();
     var bar = stack.querySelector('.d-bar');
+    dfan.classList.add('closing');
+    stack.classList.add('is-closing');
     dfan.classList.remove('on');
     dfanFolder.style.transform = 'translate(0px,0px)';
     if (bar && bar.tagName === 'BUTTON') bar.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('dfan-lock');
     window.clearTimeout(dTimer);
+    var closeDelay = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : 640;
     dTimer = window.setTimeout(function(){
       if (dOpen) return;
-      dfan.classList.remove('in');
+      dfan.classList.remove('in', 'closing');
       dfan.setAttribute('aria-hidden', 'true');
       dfanFolder.innerHTML = '';
       dfanFan.innerHTML = '';
@@ -1337,7 +1399,7 @@
       dfanDlg.classList.remove('on', 'in');
       dfanDlg.setAttribute('aria-hidden', 'true');
       dlgCtx = null;
-      stack.classList.remove('is-open');
+      stack.classList.remove('is-open', 'is-closing');
       /* 删除过的卡在收起时重绘：纸片层与计数跟着变 */
       var g = gOf(stack), sid = stack.getAttribute('data-id');
       if (g && g.removed && g.removed.length){
@@ -1348,7 +1410,7 @@
       }
       var back = document.querySelector('.d-stack[data-id="' + sid + '"] .d-bar');
       if (back && document.body.contains(back)) back.focus({ preventScroll:true });
-    }, 480);
+    }, closeDelay);
   }
 
   /* 全量清单：扇面装不下时，由「+N」入口卡展开 */

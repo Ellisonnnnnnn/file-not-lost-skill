@@ -11,8 +11,8 @@
      其余字节（CSS / 渲染器 / 交互）不得手改。
      改完壳请跑 scripts/rehash_shell.py 重算下面的指纹，
      否则 build_map.py 会以「壳被改动」为由拒绝构建。
-     css-sha256: 542272d57297218a
-     js-sha256: 730e2b7a58585d67
+     css-sha256: c4363cb682314f2b
+     js-sha256: 0281544f94c50096
      ============================================================ -->
 <style>
   :root{
@@ -74,10 +74,8 @@
   .rail a .rt{display:none; font-size:12px}
   .rail:hover a .rt{display:inline}
   @media (min-width:1320px){ .rail a .rt{display:inline} }
-  .rail:hover{
-    background:#FFF; border-radius:10px; padding:6px 0;
-    box-shadow:0 0 0 1px var(--n3), 0 8px 24px rgba(48,49,51,.10);
-  }
+  .rail:hover{background:transparent; border-radius:0; padding:0; box-shadow:none}
+  .rail:hover a:not(.on):not(:hover){color:var(--n6)}
   .rail a:hover{color:var(--b7); background:#F2F8FF}
   .rail a.on{color:var(--b6); background:#EAF4FF}
   .rail a.on .rn, .rail a.on .rt{font-weight:600}
@@ -96,7 +94,6 @@
     margin-left:2px; padding:0 6px; border-radius:4px; background:var(--n2);
     color:var(--n6); font-size:11px; line-height:18px; font-weight:500;
   }
-  .sdesc{margin:0 0 16px 26px; color:var(--n6); font-size:12.5px; line-height:20px}
   /* 空分区：分区保留、内容留白，不用占位卡凑数 */
   .sempty{
     margin:0 0 4px; padding:16px 18px; border:1.5px dashed var(--n4);
@@ -339,7 +336,6 @@
     .topbar h1{font-size:20px; line-height:30px}
     .topbar h1 .proj{font-size:14px; line-height:20px}
     .grid{grid-template-columns:1fr}
-    .sdesc{margin-left:0}
     .daygroup{flex-direction:column; gap:8px}
     .dg-left{flex:0 0 auto; display:flex; align-items:baseline; gap:8px}
   }
@@ -366,7 +362,10 @@
     background:var(--card); box-shadow:var(--shadow); overflow:hidden;
     transition:border-color .18s, box-shadow .18s, opacity .18s}
   .d-card:hover{border-color:var(--b6); box-shadow:var(--shadow-h)}
-  .d-stack.is-open .d-card{opacity:0; pointer-events:none}
+  .d-stack.is-open .d-card{opacity:0; transform:translateY(-8px); pointer-events:none;
+    transition:opacity .22s ease, transform .28s ease}
+.d-stack.is-open.is-closing .d-card{opacity:1; transform:translateY(0);
+    transition:opacity .22s ease .36s, transform .58s cubic-bezier(.22,.61,.36,1)}
   .d-stack.is-multi{cursor:pointer}
 
   /* 主图：当前版本，点它直接打开文件 */
@@ -394,6 +393,8 @@
     background:none; border:0; font:inherit; color:inherit; text-align:left;
     text-decoration:none; cursor:pointer; transition:background .15s}
   .d-bar:hover{background:var(--n1)}
+  .d-bar:focus{outline:none}
+  .d-bar:focus-visible{outline:2px solid var(--b6); outline-offset:-2px; border-radius:8px}
   .d-bar b{flex:1 1 auto; font-size:13px; line-height:20px; font-weight:600; color:var(--n8);
     min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .d-bar .pill{flex:0 0 auto}
@@ -423,7 +424,9 @@
   .dfan.on .dfan-veil{opacity:1}
 
   .dfan-folder{position:absolute; z-index:60; transform-origin:top center;
-    transition:transform .40s cubic-bezier(.2,.7,.3,1)}
+    transition:transform .40s cubic-bezier(.2,.7,.3,1), opacity .22s ease}
+.dfan.closing .dfan-folder{opacity:0;
+    transition:transform .58s cubic-bezier(.22,.61,.36,1), opacity .22s ease .36s}
   .dfan-folder .d-card{box-shadow:0 26px 60px rgba(48,49,51,.28)}
   .dfan-folder .d-bar{cursor:default}
   .dfan-folder .d-bar:hover{background:none}
@@ -560,6 +563,7 @@
   .ds-m{flex:0 0 auto; color:var(--n5); font-size:11px; font-variant-numeric:tabular-nums}
   @media (prefers-reduced-motion: reduce){
     .dfan-folder,.dfan-item,.dfan-veil,.dfan-in{transition-duration:.01ms !important}
+    .dfan.closing .dfan-folder,.d-stack.is-open.is-closing .d-card{transition-delay:0s !important}
   }
 
   /* ---------- 01 主稿：一张卡 + 右侧说明 ---------- */
@@ -580,6 +584,29 @@
   @media (max-width:640px){
     .d-grid{grid-template-columns:1fr}
   }
+
+
+  /* 采用方案 B：标题色带与连续底框组成一级分区面板 */
+  main.wrap{max-width:1080px; padding-top:38px}
+  section{margin-bottom:20px; padding:0; border:1px solid var(--n3); border-radius:12px;
+    background:#FFF; box-shadow:var(--shadow); overflow:hidden}
+  section>.shead{display:flex; align-items:center; gap:10px; margin:0; padding:10px 14px;
+    background:#EAF4FF; border-bottom:1px solid #D6EAFF}
+  section>.shead .no{font-size:11px}
+  section>.shead h2{font-size:15px; line-height:24px}
+  section>.shead .count{background:#DCEEFF}
+  section:not(.collapsible)>:not(.shead){padding:20px 14px}
+  section>.lead{grid-template-columns:270px minmax(0,1fr); gap:20px}
+  section>.lead .lead-side{padding-top:0}
+  section.collapsible .sec-inner{padding:0 14px}
+  section.collapsible.open .sec-inner{padding:20px 14px}
+  @media (max-width:860px){
+    section>.lead{grid-template-columns:minmax(0,1fr); gap:14px}
+  }
+  @media (max-width:640px){
+    section:not(.collapsible)>:not(.shead){padding:14px 12px}
+  }
+
 </style>
 </head><body>
 
@@ -742,7 +769,6 @@ var MAP = __MAP_JSON__;
         + (sec.count ? '<span class="count">' + esc(sec.count) + '</span>' : '')
         + (fold ? '<span class="chev">' + CHEVB + '</span>' : '')
         + '</div>';
-      var desc = sec.desc ? '<p class="sdesc">' + rich(sec.desc) + '</p>' : '';
       var body = '';
       var emp = '<div class="sempty">暂无内容</div>';
 
@@ -804,7 +830,7 @@ var MAP = __MAP_JSON__;
 
       return '<section id="' + esc(sec.id) + '"' + (sec.anchor ? ' data-anchor="' + esc(sec.anchor) + '"' : '')
            + (fold ? ' class="collapsible"' : '') + '>'
-           + head + desc + secBody + '</section>';
+           + head + secBody + '</section>';
     }).join('');
     document.getElementById('main').innerHTML = html;
 
@@ -1162,14 +1188,17 @@ var MAP = __MAP_JSON__;
     var stack = dOpen; dOpen = null;
     dfanAskClose();
     var bar = stack.querySelector('.d-bar');
+    dfan.classList.add('closing');
+    stack.classList.add('is-closing');
     dfan.classList.remove('on');
     dfanFolder.style.transform = 'translate(0px,0px)';
     if (bar && bar.tagName === 'BUTTON') bar.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('dfan-lock');
     window.clearTimeout(dTimer);
+    var closeDelay = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 30 : 640;
     dTimer = window.setTimeout(function(){
       if (dOpen) return;
-      dfan.classList.remove('in');
+      dfan.classList.remove('in', 'closing');
       dfan.setAttribute('aria-hidden', 'true');
       dfanFolder.innerHTML = '';
       dfanFan.innerHTML = '';
@@ -1179,7 +1208,7 @@ var MAP = __MAP_JSON__;
       dfanDlg.classList.remove('on', 'in');
       dfanDlg.setAttribute('aria-hidden', 'true');
       dlgCtx = null;
-      stack.classList.remove('is-open');
+      stack.classList.remove('is-open', 'is-closing');
       /* 删除过的卡在收起时重绘：纸片层与计数跟着变 */
       var g = gOf(stack), sid = stack.getAttribute('data-id');
       if (g && g.removed && g.removed.length){
@@ -1190,7 +1219,7 @@ var MAP = __MAP_JSON__;
       }
       var back = document.querySelector('.d-stack[data-id="' + sid + '"] .d-bar');
       if (back && document.body.contains(back)) back.focus({ preventScroll:true });
-    }, 480);
+    }, closeDelay);
   }
 
   /* 全量清单：扇面装不下时，由「+N」入口卡展开 */

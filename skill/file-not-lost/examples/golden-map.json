@@ -19,7 +19,8 @@
         "href": "./智能数据预测-核对数据与字段抽屉-不可选列样式-3方案-20261120.html",
         "icon": "sheet"
       }
-    ]
+    ],
+    "role": "designer"
   },
   "sections": [
     {
@@ -27,7 +28,6 @@
       "no": "01",
       "title": "设计主稿",
       "count": "1 个文件",
-      "desc": "整份需求只维护这一个 HTML，所有迭代都落在它身上。单文件自包含，双击 file:// 即可渲染。",
       "type": "lead",
       "item": {
         "id": "main",
@@ -63,17 +63,8 @@
     {
       "id": "s2",
       "no": "02",
-      "title": "产品原型",
-      "desc": "产品经理给的原型 HTML 或线框截图，一条流程一张卡。本项目由需求方口头对齐、没有原型稿，故为空区。",
-      "type": "grid",
-      "items": []
-    },
-    {
-      "id": "s3",
-      "no": "03",
       "title": "模块方案优化",
       "count": "6 个模块 · 9 份方案",
-      "desc": "按部件模块分组。<strong>主图</strong>打开当前版本，<strong>卡片任意其它位置</strong>展开历史版本——旧版沿弧线向上扇形铺开、其余压暗；悬停任一张可删除，删除后 7 天内可撤回。",
       "type": "grid",
       "items": [
         {
@@ -229,11 +220,191 @@
       ]
     },
     {
+      "id": "s3",
+      "no": "03",
+      "title": "产品原型",
+      "type": "grid",
+      "items": [
+        {
+          "id": "d-req",
+          "name": "需求原型 V1",
+          "status": "外部输入",
+          "tone": "gray",
+          "note": "需求方给的原型，本次改造的源头；导航结构、业务流程、任务数据模型均以它为准。",
+          "versions": [
+            {
+              "v": "v12",
+              "title": "智能数据预测-20261112-v12",
+              "href": "./需求输入/%E6%99%BA%E8%83%BD%E6%95%B0%E6%8D%AE%E9%A2%84%E6%B5%8B-20261112-v12(1).html",
+              "date": "11-16",
+              "size": "771 KB",
+              "ext": "HTML",
+              "note": "归档副本。"
+            }
+          ]
+        }
+      ],
+      "count": "1 条流程"
+    },
+    {
       "id": "s4",
       "no": "04",
+      "title": "设计规范参考",
+      "count": "2 项参考",
+      "type": "grid",
+      "items": [
+        {
+          "id": "d-sample",
+          "name": "对话模块样例",
+          "status": "一手来源",
+          "tone": "blue",
+          "note": "对话消息流与输入框的原始设计样例，气泡、列宽、输入框尺寸与配色以此为准。",
+          "versions": [
+            {
+              "v": "在线",
+              "title": "workbuddy.cn 资料库",
+              "href": "https://www.workbuddy.cn/space/d/qx7YJedDmf8j93Ji4TXE0I",
+              "date": "11-17",
+              "size": "资料库网页",
+              "ext": "在线",
+              "note": "在线一手来源。"
+            }
+          ]
+        },
+        {
+          "id": "d-panelspec",
+          "name": "chat-panel-spec.html",
+          "status": "本地副本",
+          "tone": "gray",
+          "note": "在线样例的本地 Pixso 导出稿，离线时量取尺寸、圆角、阴影与配色。",
+          "versions": [
+            {
+              "v": "html",
+              "title": "chat-panel-spec",
+              "href": "./参考/chat-panel-spec.html",
+              "date": "11-17",
+              "size": "3.92 MB",
+              "ext": "HTML",
+              "note": "本地副本。"
+            }
+          ]
+        }
+      ],
+      "collapsible": true
+    },
+    {
+      "id": "s5",
+      "no": "05",
+      "title": "其他文件",
+      "count": "4 项 · 3 类",
+      "type": "subgroups",
+      "groups": [
+        {
+          "id": "g5a",
+          "title": "测试数据",
+          "count": "2 个文件",
+          "desc": "跑通「上传文件 → 核对数据」链路用的样例，133 天连续日度良率，与主稿里的 119 条匹配记录同源口径。",
+          "items": [
+            {
+              "id": "d-csv",
+              "name": "日度良率样例",
+              "status": "可直接上传",
+              "tone": "blue",
+              "note": "133 行日度良率，四列：DATE、PRODUCT_ID、YIELD_RATE、OUTPUT_QTY。",
+              "versions": [
+                {
+                  "v": "csv",
+                  "title": "日度良率-20260701-20261110",
+                  "href": "./智能数据预测-上传测试数据-日度良率-20260701-20261110.csv",
+                  "date": "11-18",
+                  "size": "4.8 KB",
+                  "ext": "CSV",
+                  "note": "可直接上传的样例数据。"
+                }
+              ]
+            },
+            {
+              "id": "d-txt",
+              "name": "字段口径说明",
+              "status": "口径说明",
+              "tone": "gray",
+              "note": "各列含义与单位、同日仅一条记录；历史区间 2026-07-01 ~ 2026-11-10。",
+              "versions": [
+                {
+                  "v": "txt",
+                  "title": "字段口径说明",
+                  "href": "./智能数据预测-上传测试数据-字段口径说明.txt",
+                  "date": "11-18",
+                  "size": "0.7 KB",
+                  "ext": "TXT",
+                  "note": "配合 CSV 使用，不可训练。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "g5b",
+          "title": "需求输入",
+          "count": "1 个文件",
+          "desc": "对话开始时收到的原始材料与口径说明。",
+          "items": [
+            {
+              "id": "d-spec",
+              "name": "交互说明",
+              "status": "外部输入",
+              "tone": "gray",
+              "note": "字段口径、状态流转、各步骤的交互约定，需求讲解与验收的依据。",
+              "versions": [
+                {
+                  "v": "v12",
+                  "title": "智能数据预测-交互说明-20261112-v12",
+                  "href": "./需求输入/%E6%99%BA%E8%83%BD%E6%95%B0%E6%8D%AE%E9%A2%84%E6%B5%8B-%E4%BA%A4%E4%BA%92%E8%AF%B4%E6%98%8E-20261112-v12(1).html",
+                  "date": "11-16",
+                  "size": "30.2 KB",
+                  "ext": "HTML",
+                  "note": "归档副本。"
+                }
+              ]
+            }
+          ],
+          "note": "对话内还产出过三张分析图（用户旅程图、功能信息架构图、任务流程图），是内联渲染的可视化，没有落成独立文件；需要的话可以补导出成 SVG / PNG。"
+        },
+        {
+          "id": "g5c",
+          "title": "中间产物",
+          "count": "1 个文件",
+          "desc": "用于回看任务页静态首屏的中间页面。",
+          "items": [
+            {
+              "id": "d-static",
+              "name": "task-static.html",
+              "status": "中间产物",
+              "tone": "gray",
+              "note": "任务页静态首屏快照：删掉全部脚本后页面长什么样，用于兜底防白屏。",
+              "versions": [
+                {
+                  "v": "html",
+                  "title": "task-static",
+                  "href": "./参考/task-static.html",
+                  "date": "11-18",
+                  "size": "11 KB",
+                  "ext": "HTML",
+                  "note": "中间产物。"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "collapsible": true,
+      "note": "该区默认收起，点击标题后查看测试数据、需求输入和项目中间产物。"
+    },
+    {
+      "id": "s6",
+      "no": "06",
       "title": "版本迭代轨迹",
       "count": "37 份快照",
-      "desc": "每轮改动前自动存一份「改动前」快照，都能独立打开对照。按天归档，点标签直接开快照。默认收起，点标题展开。",
       "type": "timeline",
       "collapsible": true,
       "days": [
@@ -458,260 +629,6 @@
         }
       ],
       "note": "快照都是「改动前」的完整页面，本身能独立打开，可作为回归对比基线；确认不再需要旧版后可整批清理，不影响主稿。"
-    },
-    {
-      "id": "s5",
-      "no": "05",
-      "title": "其他文件",
-      "count": "10 个文件 · 3 类",
-      "desc": "不并入主稿、也不属于模块方案的其余产出：跑通链路用的样例数据、对话开始时收到的原始材料、样式参照与构建脚本。卡片样式与 01 / 02 完全一致。",
-      "type": "subgroups",
-      "groups": [
-        {
-          "id": "g4a",
-          "title": "测试数据",
-          "count": "2 个文件",
-          "desc": "跑通「上传文件 → 核对数据」链路用的样例，133 天连续日度良率，与主稿里的 119 条匹配记录同源口径。",
-          "items": [
-            {
-              "id": "d-csv",
-              "name": "日度良率样例",
-              "status": "可直接上传",
-              "tone": "blue",
-              "note": "133 行日度良率，四列：DATE、PRODUCT_ID、YIELD_RATE、OUTPUT_QTY。",
-              "versions": [
-                {
-                  "v": "csv",
-                  "title": "日度良率-20260701-20261110",
-                  "href": "./智能数据预测-上传测试数据-日度良率-20260701-20261110.csv",
-                  "date": "11-18",
-                  "size": "4.8 KB",
-                  "ext": "CSV",
-                  "note": "可直接上传的样例数据。"
-                }
-              ]
-            },
-            {
-              "id": "d-txt",
-              "name": "字段口径说明",
-              "status": "口径说明",
-              "tone": "gray",
-              "note": "各列含义与单位、同日仅一条记录；历史区间 2026-07-01 ~ 2026-11-10。",
-              "versions": [
-                {
-                  "v": "txt",
-                  "title": "字段口径说明",
-                  "href": "./智能数据预测-上传测试数据-字段口径说明.txt",
-                  "date": "11-18",
-                  "size": "0.7 KB",
-                  "ext": "TXT",
-                  "note": "配合 CSV 使用，不可训练。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "g4b",
-          "title": "需求输入",
-          "count": "2 个文件",
-          "desc": "对话开始时收到的原始材料。原件在桌面原目录只读、未做修改，此处为归档副本，便于离线查阅。",
-          "items": [
-            {
-              "id": "d-req",
-              "name": "需求原型 V1",
-              "status": "外部输入",
-              "tone": "gray",
-              "note": "需求方给的原型，本次改造的源头；导航结构、业务流程、任务数据模型均以它为准。",
-              "versions": [
-                {
-                  "v": "v12",
-                  "title": "智能数据预测-20261112-v12",
-                  "href": "./需求输入/%E6%99%BA%E8%83%BD%E6%95%B0%E6%8D%AE%E9%A2%84%E6%B5%8B-20261112-v12(1).html",
-                  "date": "11-16",
-                  "size": "771 KB",
-                  "ext": "HTML",
-                  "note": "归档副本。"
-                }
-              ]
-            },
-            {
-              "id": "d-spec",
-              "name": "交互说明",
-              "status": "外部输入",
-              "tone": "gray",
-              "note": "字段口径、状态流转、各步骤的交互约定，需求讲解与验收的依据。",
-              "versions": [
-                {
-                  "v": "v12",
-                  "title": "智能数据预测-交互说明-20261112-v12",
-                  "href": "./需求输入/%E6%99%BA%E8%83%BD%E6%95%B0%E6%8D%AE%E9%A2%84%E6%B5%8B-%E4%BA%A4%E4%BA%92%E8%AF%B4%E6%98%8E-20261112-v12(1).html",
-                  "date": "11-16",
-                  "size": "30.2 KB",
-                  "ext": "HTML",
-                  "note": "归档副本。"
-                }
-              ]
-            }
-          ],
-          "note": "对话内还产出过三张分析图（用户旅程图、功能信息架构图、任务流程图），是内联渲染的可视化，没有落成独立文件；需要的话可以补导出成 SVG / PNG。"
-        },
-        {
-          "id": "g4c",
-          "title": "参考与中间产物",
-          "count": "6 个文件",
-          "desc": "在线参考、样式参照物与构建脚本。不是交付物，但重做同类改动时会用到。",
-          "items": [
-            {
-              "id": "d-sample",
-              "name": "对话模块样例",
-              "status": "一手来源",
-              "tone": "blue",
-              "note": "对话消息流与输入框的原始设计样例，气泡、列宽、输入框尺寸与配色以此为准。",
-              "versions": [
-                {
-                  "v": "在线",
-                  "title": "workbuddy.cn 资料库",
-                  "href": "https://www.workbuddy.cn/space/d/qx7YJedDmf8j93Ji4TXE0I",
-                  "date": "11-17",
-                  "size": "资料库网页",
-                  "ext": "在线",
-                  "note": "在线一手来源。"
-                }
-              ]
-            },
-            {
-              "id": "d-panelspec",
-              "name": "chat-panel-spec.html",
-              "status": "本地副本",
-              "tone": "gray",
-              "note": "在线样例的本地 Pixso 导出稿，离线时量取尺寸、圆角、阴影与配色。",
-              "versions": [
-                {
-                  "v": "html",
-                  "title": "chat-panel-spec",
-                  "href": "./参考/chat-panel-spec.html",
-                  "date": "11-17",
-                  "size": "3.92 MB",
-                  "ext": "HTML",
-                  "note": "本地副本。"
-                }
-              ]
-            },
-            {
-              "id": "d-split",
-              "name": "build-split.py",
-              "status": "已停用",
-              "tone": "gray",
-              "note": "拆分构建脚本：以主稿为源注入 PAGE_MODE，拆分已废弃，脚本留作参考。",
-              "versions": [
-                {
-                  "v": "py",
-                  "title": "build-split",
-                  "href": "./参考/build-split.py",
-                  "date": "11-18",
-                  "size": "6.5 KB",
-                  "ext": "PY",
-                  "note": "已停用。"
-                }
-              ]
-            },
-            {
-              "id": "d-pg",
-              "name": "patch-pagination.py",
-              "status": "可复用",
-              "tone": "gray",
-              "note": "分页替换脚本：抽组件库 4-6-pagination 样式块、改作用域、替换旧手写分页。",
-              "versions": [
-                {
-                  "v": "py",
-                  "title": "patch-pagination",
-                  "href": "./参考/patch-pagination.py",
-                  "date": "11-18",
-                  "size": "5.1 KB",
-                  "ext": "PY",
-                  "note": "可复用。"
-                }
-              ]
-            },
-            {
-              "id": "d-static",
-              "name": "task-static.html",
-              "status": "中间产物",
-              "tone": "gray",
-              "note": "任务页静态首屏快照：删掉全部脚本后页面长什么样，用于兜底防白屏。",
-              "versions": [
-                {
-                  "v": "html",
-                  "title": "task-static",
-                  "href": "./参考/task-static.html",
-                  "date": "11-18",
-                  "size": "11 KB",
-                  "ext": "HTML",
-                  "note": "中间产物。"
-                }
-              ]
-            },
-            {
-              "id": "d-patch",
-              "name": "patch_*.py 替换脚本",
-              "status": "一次性",
-              "tone": "gray",
-              "unit": "个文件",
-              "cap": "",
-              "moreWord": "更多脚本",
-              "note": "11-18 把条件卡与下拉换 BOE 组件时用的逐段替换脚本，一次性，留作改法参考。",
-              "versions": [
-                {
-                  "v": "01",
-                  "title": "patch_confirm_boe",
-                  "href": "./参考/patch_confirm_boe.py",
-                  "date": "11-18",
-                  "size": "PY",
-                  "ext": "PY",
-                  "note": "条件卡换 BOE 组件。"
-                },
-                {
-                  "v": "02",
-                  "title": "patch_confirm_runtime",
-                  "href": "./参考/patch_confirm_runtime.py",
-                  "date": "11-18",
-                  "size": "PY",
-                  "ext": "PY",
-                  "note": "条件卡运行时补丁。"
-                },
-                {
-                  "v": "03",
-                  "title": "patch_chat_tokens",
-                  "href": "./参考/patch_chat_tokens.py",
-                  "date": "11-18",
-                  "size": "PY",
-                  "ext": "PY",
-                  "note": "对话页 token 替换。"
-                },
-                {
-                  "v": "04",
-                  "title": "patch_boeselect_args",
-                  "href": "./参考/patch_boeselect_args.py",
-                  "date": "11-18",
-                  "size": "PY",
-                  "ext": "PY",
-                  "note": "BOE 下拉参数修正。"
-                },
-                {
-                  "v": "05",
-                  "title": "patch_trim_inline_css",
-                  "href": "./参考/patch_trim_inline_css.py",
-                  "date": "11-18",
-                  "size": "PY",
-                  "ext": "PY",
-                  "note": "清理内联 CSS。"
-                }
-              ]
-            }
-          ]
-        }
-      ]
     }
   ]
 }
