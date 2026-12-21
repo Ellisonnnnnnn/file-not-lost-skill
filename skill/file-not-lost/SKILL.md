@@ -2,7 +2,7 @@
 name: file-not-lost
 description: "建立或持续维护交互式 HTML 文件地图。用户说文件不迷路、产出索引、文件导航、加入地图、整理项目交付物时使用。项目有 .file-map/config.json 时，设计稿、方案、原型、PRD、规范、子路由的新增、修改、移动、删除和明确采纳或合并也触发同步。支持设计师六区、产品经理四区及截图翻页图集。"
 metadata:
-  version: "1.6.0"
+  version: "1.6.1"
   author: Ellisonnnnnnn
   description_en: "Build and continuously maintain a portable HTML map of project deliverables, versions, previews and design decisions."
 ---

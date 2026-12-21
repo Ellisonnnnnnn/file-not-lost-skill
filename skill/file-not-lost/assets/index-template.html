@@ -11,8 +11,8 @@
      其余字节（CSS / 渲染器 / 交互）不得手改。
      改完壳请跑 scripts/rehash_shell.py 重算下面的指纹，
      否则 build_map.py 会以「壳被改动」为由拒绝构建。
-     css-sha256: cb1ad8879f85bbb0
-     js-sha256: d854d852d7598125
+     css-sha256: 2bac502e17c4a3e3
+     js-sha256: 386b54a6fb8f591a
      ============================================================ -->
 <style>
   :root{
@@ -375,7 +375,7 @@
     aspect-ratio:16/10; border-bottom:1px solid var(--n2)}
   .hero img{width:100%; height:100%; object-fit:cover; object-position:top left; display:block;
     transition:transform .42s cubic-bezier(.2,.7,.3,1)}
-  .d-card:hover .hero img{transform:scale(1.02)}
+  .hero:focus-visible{outline:2px solid var(--b6); outline-offset:-3px}
   .hero .cap{position:absolute; left:7px; top:7px; display:inline-flex; align-items:center;
     height:20px; padding:0 7px; border-radius:5px; background:rgba(48,49,51,.82); color:#FFF;
     font-size:10px; font-weight:600; letter-spacing:.02em; font-variant-numeric:tabular-nums;
@@ -388,18 +388,31 @@
   .hero.plain .dext{font-size:11px; line-height:15px; font-weight:600; letter-spacing:.11em;
     color:var(--n5); font-variant-numeric:tabular-nums}
 
-  /* 紧凑陈列：说明覆盖预览底部，主图点击区域和扇形副本尺寸保持稳定。 */
-  .d-sub{position:absolute; inset:auto 0 0; display:flex; flex-direction:column; gap:4px;
-    padding:24px 12px 10px; background:linear-gradient(transparent,rgba(18,33,54,.9) 40%);
-    color:#FFF; font-size:11px; line-height:17px; pointer-events:none; opacity:0; transition:opacity .2s}
-  .d-sub .summary{font-size:12px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
-    overflow:hidden; overflow-wrap:anywhere}
-  .d-card:hover .d-sub,.d-card:has(:focus-visible) .d-sub{opacity:1}
-  @media (hover:none){
-    .d-card .d-sub{opacity:1; padding-top:16px}
-    .d-sub .summary{-webkit-line-clamp:1}
+  /* 方案 A：底栏原位切换，操作箭头与卡片高度保持不变。 */
+  .d-card:not(.d-row) .d-bar{position:relative; height:43px; overflow:hidden; background:white}
+  .d-card:not(.d-row) .d-bar>:is(b,.pill,.dm,.d-sub){
+    transition:transform .22s ease, opacity .18s ease}
+  .d-card:not(.d-row) .d-bar>:is(b,.pill,.dm){
+    opacity:calc(1 - var(--details,0)); transform:translateY(calc(-25px * var(--details,0)))}
+  .d-sub{position:absolute; left:10px; right:31px; top:50%; text-align:left;
+    opacity:var(--details,0); transform:translateY(calc(12px - 28px * var(--details,0)));
+    font-size:12px; line-height:17px; color:#445670; white-space:nowrap; pointer-events:none}
+  .d-sub>span{display:block; overflow:hidden; text-overflow:ellipsis}
+  .d-sub .file-meta{color:#6D7F97; font-size:10.5px; line-height:15px; font-variant-numeric:tabular-nums}
+  @media (hover:hover){
+    .d-stack:not(.is-open):hover{--details:1}
   }
-  .d-stack.is-open .d-sub,.dfan-folder .d-card .d-sub{opacity:0}
+  .d-stack:not(.is-open):has(.hero:focus-visible,.d-bar:focus-visible,.d-info[aria-pressed="true"]){--details:1}
+  .d-info{display:none}
+  @media (hover:none),(pointer:coarse){
+    .d-stack:not(.is-open)>.d-info{display:grid; place-items:center; position:absolute; top:7px; right:7px;
+      z-index:3; width:28px; height:28px; padding:0; border:0; border-radius:50%; background:white;
+      color:var(--b7); box-shadow:0 1px 6px #1e3c6425; font-size:16px; cursor:pointer}
+    .d-stack:not(.is-open)>.d-info[aria-pressed="true"]{background:var(--b7); color:white}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .d-card:not(.d-row) .d-bar>:is(b,.pill,.dm,.d-sub){transition:none}
+  }
   .d-bar{display:flex; align-items:center; gap:5px; width:100%; padding:10px 10px 11px;
     background:none; border:0; font:inherit; color:inherit; text-align:left;
     text-decoration:none; cursor:pointer; transition:background .15s}
@@ -719,19 +732,15 @@ var MAP = __MAP_JSON__;
   function live(g){ return (g.versions || []).filter(function(v){ return !isGone(g, v.v); }); }
 
   /* ---- 卡片 ---- */
-  function heroHTML(v, cap, note, row){
-    var meta = [v.date, v.size].filter(Boolean).join(' · ');
+  function heroHTML(v, cap, row){
     if (row) return '<a class="hero" href="' + esc(v.href) + '" target="_blank" title="'
       + esc(v.title) + '">' + esc(v.ext || 'FILE') + '</a>';
-    var sub = note || meta ? '<span class="d-sub">'
-      + (note ? '<span class="summary">' + esc(note) + '</span>' : '')
-      + (meta ? '<span>' + esc(meta) + '</span>' : '') + '</span>' : '';
     var inner = v.thumb
       ? '<img src="' + T(v.thumb) + '" alt="' + esc(v.title) + ' 预览" loading="lazy"'
         + ' onerror="this.style.display=\'none\'">'
       : '<span class="dico">' + DOCI + '</span><span class="dext">' + esc(v.ext || 'FILE') + '</span>';
     return '<a class="hero' + (v.thumb ? '' : ' plain') + '" href="' + esc(v.href) + '" target="_blank"'
-      + ' title="' + esc(v.title) + '">' + inner + sub
+      + ' aria-label="打开 ' + esc(v.title) + '">' + inner
       + (cap ? '<span class="cap">' + esc(cap) + '</span>' : '') + '</a>';
   }
 
@@ -740,7 +749,13 @@ var MAP = __MAP_JSON__;
     if (!cur) return '';
     var backs = multi ? '<span class="d-back b2"></span><span class="d-back b1"></span>' : '';
     var cap = ('cap' in g) ? g.cap : (multi ? '当前 · ' + cur.v : '');
-    var info = row ? '<span class="row-meta">' + esc([cur.date,cur.size].filter(Boolean).join(' · ')) + '</span>' : '';
+    var note = g.brief || g.note || cur.note || cur.title || g.name;
+    var meta = [row ? '' : cur.ext, cur.date, cur.size].filter(Boolean).join(' · ');
+    var info = row ? '<span class="row-meta">' + esc(meta) + '</span>'
+      : '<span class="d-sub"><span>' + esc(note) + '</span>'
+        + '<span class="file-meta">' + esc(meta) + '</span></span>';
+    var toggle = row ? '' : '<button type="button" class="d-info" aria-label="查看'
+      + esc(g.name) + '详情" aria-pressed="false">ⓘ</button>';
     var bar;
     if (multi){
       bar = '<button class="d-bar" type="button" aria-expanded="false" data-more="' + esc(g.moreWord || '更多版本') + '">'
@@ -757,7 +772,7 @@ var MAP = __MAP_JSON__;
     }
     return '<div class="d-stack' + (multi ? ' is-multi' : '') + '" data-id="' + esc(g.id) + '">'
       + (row ? '' : backs) + '<article class="d-card' + (row ? ' d-row' : '') + '">'
-      + heroHTML(cur, cap, g.note || cur.note, row) + bar + '</article></div>';
+      + heroHTML(cur, cap, row) + bar + '</article>' + toggle + '</div>';
   }
 
   function paint(host, list){
@@ -1324,7 +1339,14 @@ var MAP = __MAP_JSON__;
 
   /* 点击：多版本整卡负责展开；单文件整卡负责打开文件（与 v1 的整卡可点一致） */
   document.addEventListener('click', function(e){
-    var stack = e.target.closest && e.target.closest('.d-stack');
+    var toggle = e.target.closest('.d-info');
+    var active = document.querySelector('.d-info[aria-pressed="true"]');
+    if (active) active.setAttribute('aria-pressed', 'false');
+    if (toggle){
+      if (toggle !== active) toggle.setAttribute('aria-pressed', 'true');
+      return;
+    }
+    var stack = e.target.closest('.d-stack');
     if (!stack) return;
     if (e.target.closest('.hero')) return;
     if (!stack.classList.contains('is-multi')){
