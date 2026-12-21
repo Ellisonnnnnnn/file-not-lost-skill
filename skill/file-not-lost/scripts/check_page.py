@@ -20,7 +20,10 @@ import json
 import os
 import re
 import sys
-import urllib.parse
+sys.dont_write_bytecode = True
+from pathlib import Path
+from map_health import check_links, targets
+from build_map import check_map
 
 OK, FAIL, WARN = "✓", "✗", "!"
 
@@ -64,36 +67,6 @@ def shell_sha(html):
         return None, None
     return (hashlib.sha256(css.group(0).encode()).hexdigest()[:16],
             hashlib.sha256(js.group(1).strip("\n").encode()).hexdigest()[:16])
-
-
-def collect_hrefs(html, data):
-    hrefs = set()
-    if data:
-        def walk(c):
-            for v in c.get("versions") or []:
-                if v.get("href"):
-                    hrefs.add(v["href"])
-                if v.get("thumb"):
-                    hrefs.add("./thumbs/%s.jpg" % urllib.parse.quote(v["thumb"]))
-        for s in data.get("sections") or []:
-            if s.get("item"):
-                walk(s["item"])
-            for c in s.get("items") or []:
-                walk(c)
-            for g in s.get("groups") or []:
-                for c in g.get("items") or []:
-                    walk(c)
-            for d in s.get("days") or []:
-                for sn in d.get("snaps") or []:
-                    if sn.get("href"):
-                        hrefs.add(sn["href"])
-        for q in (data.get("meta") or {}).get("quick") or []:
-            if q.get("href"):
-                hrefs.add(q["href"])
-    for h in re.findall(r'(?:href|src)="([^"]+)"', html):
-        if h.startswith("./"):
-            hrefs.add(h)
-    return hrefs
 
 
 def main():
@@ -187,19 +160,13 @@ def main():
         print("  %s 标题 / 元信息" % (OK if not problems else WARN))
 
     # 5 链接
-    hrefs = collect_hrefs(html, data)
-    local = [h for h in hrefs if not re.match(r"^(https?:|mailto:|#|javascript:|data:)", h)]
-    missing = []
-    for h in sorted(local):
-        rel = urllib.parse.unquote(h[2:] if h.startswith("./") else h)
-        rel = rel.split("#")[0].split("?")[0]
-        if not os.path.exists(os.path.join(base, rel)):
-            missing.append(h)
-    if missing:
-        problems.append("%d 个链接指向不存在的文件：\n      %s"
-                        % (len(missing), "\n      ".join(missing[:12])))
-    print("  %s 链接 %d 个（本地 %d），缺失 %d"
-          % (OK if not missing else FAIL, len(hrefs), len(local), len(missing)))
+    if data:
+        check_map(data)
+        failures, notes = check_links(Path(base), data)
+        problems.extend(failures)
+        warnings.extend(notes)
+        print("  %s 文件、子路由及快捷入口 %d 个，问题 %d"
+              % (FAIL if failures else OK, sum(1 for _ in targets(data)), len(failures)))
 
     print("  %s 文件体积 %.0f KB" % (OK, os.path.getsize(path) / 1024))
 
@@ -211,7 +178,7 @@ def main():
             print("  - %s" % p)
         sys.exit(1)
 
-    print("\n%s 自检全部通过，可交付。" % OK)
+    print("\n%s 静态检查通过。动态状态由 sync_map.py 的浏览器预览核验。" % OK)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+from urllib.parse import urlsplit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.normpath(os.path.join(HERE, "..", "assets", "index-template.html"))
@@ -72,7 +73,27 @@ def need(obj, key, where, typ=None):
     return obj[key]
 
 
+def check_link(v, where):
+    for key in ("href", "fallback"):
+        if key in v:
+            url = urlsplit(v[key])
+            if url.scheme not in ("", "http", "https") or (not url.scheme and url.netloc):
+                die("%s 不支持的链接 %s" % (where, v[key]))
+    if v.get("thumb") and any(char in v["thumb"] for char in ("/", chr(92))):
+        die("%s thumb 应为文件名" % where)
+
+
 def check_version(v, where):
+    check_link(v, where)
+    keys = set()
+    for r in v.get("routes", []):
+        key = need(r, "key", where, str)
+        if key in keys or not key.startswith(("?", "#", "@")):
+            die("%s 子路由重复或格式不正确 %s" % (where, key))
+        keys.add(key)
+        need(r, "href", where, str)
+        need(r, "label", where, str)
+        check_link(r, where)
     need(v, "title", where)
     need(v, "href", where)
     if "date" not in v:
@@ -105,6 +126,7 @@ def check_map(m):
     if not isinstance(meta.get("breadcrumb"), list) or not meta["breadcrumb"]:
         die("meta.breadcrumb 必须是非空数组")
     for i, q in enumerate(meta.get("quick") or []):
+        check_link(q, "quick")
         need(q, "label", "meta.quick[%d]" % i)
         need(q, "href", "meta.quick[%d]" % i)
 
@@ -138,6 +160,7 @@ def check_map(m):
             for i, d in enumerate(need(s, "days", w, list)):
                 need(d, "date", "%s.days[%d]" % (w, i))
                 for j, sn in enumerate(d.get("snaps") or []):
+                    check_link(sn, "snap")
                     need(sn, "title", "%s.days[%d].snaps[%d]" % (w, i, j))
                     need(sn, "href", "%s.days[%d].snaps[%d]" % (w, i, j))
         elif t == "subgroups":
