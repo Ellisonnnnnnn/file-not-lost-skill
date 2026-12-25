@@ -1,6 +1,6 @@
 # 已启用项目的维护
 
-项目根目录与地图所在目录相同。Python 3.9+。首次使用 Skill 目录里的 scripts/sync_map.py init <项目目录>，自动生成六区。PM 加 --role pm。已有索引可传 --page 交付索引.html --map 项目数据.json，两者都用根目录下的文件名。已有标准 var MAP 页面可单独接管。纯手写 HTML 无法自动提取卡片时保留原件，先整理数据并用独立文件名建图。重复 init 更新项目内的运行脚本和规则，不替换原页样式。移交项目请保留 AGENTS.md、.file-map/、地图、数据、原件与 thumbs/ 的相对位置。
+项目根目录与地图所在目录相同。Python 3.9+。首次使用 Skill 目录里的 scripts/sync_map.py init <项目目录>，自动生成六区。PM 加 --role pm。已有索引可传 --page 交付索引.html --map 项目数据.json，两者都用根目录下的文件名。已有标准 var MAP 页面可单独接管。纯手写 HTML 无法自动提取卡片时保留原件，先整理数据并用独立文件名建图。重复 init 更新项目内的运行脚本和规则，自动修正 v1.6.1 和 v1.7.0 未定制标准模板的子页面与空态，保留定制页面。移交项目请保留 AGENTS.md、.file-map/、地图、数据、原件与 thumbs/ 的相对位置。
 
 ## 每轮交付
 
@@ -54,3 +54,11 @@ section 和 card 用于新文件，已有的手工分组优先。自动分类依
 - 自动截图需要 Node.js、Playwright 和 Chromium 或本机 Chrome。可在项目安装 npm install -D playwright，按需 npx playwright install chromium。也会查找 Codex 自带的 Playwright。浏览器在独立上下文渲染项目内本地页面，拦截外部资源。steps 按顺序点击 CSS 选择器，仅配置无副作用的预览操作。ready 是应可见的目标，动态 Hash 或 Query 没有选中态时应明确指定。页面空白、加载失败、目标不匹配不写新图，下一次重试。首次只想维护静态入口可用 --no-previews，之后修改 previews。单文件关闭用 preview 为 false。关闭时不会实测动态状态。
 - 直接引用的样式、图片和页面正文会参与缓存。脚本逻辑或其他资源导致的变化，可调整 files 对应的 ready 或 steps，或用实际截图补充 map.json 的 thumb（thumbs/ 下 JPG 不带后缀）。脚本不会清理磁盘上的历史图。
 - 本地服务入口在 map.json 的版本或快捷项填 href 和 fallback，例如 `{"href":"http://localhost:5173/demo","fallback":"./demo.html"}`。每轮检查服务响应和离线文件，页面显示最近同步时的服务状态。备用入口由项目提供，不能把不可离线的应用伪装成静态页。普通公网链接不主动联网。
+
+## 轻量维护
+
+- 默认交付命令加 `--quiet`。无变化不输出，更新仅打印增改删和移动计数。详细问题保存在 .file-map/issues.json。仅有决策或备注变化时文件计数可能全为零。
+- `python3 .file-map/scripts/query_map.py '关键词' --limit 1` 只读查询。支持 --route '#B'、--offset 及 --root。默认最多三条，每条列前五个路由，指定 --route 查单个状态。
+- `watch . --quiet` 每五秒检查。完整成功后使用文件和目录签名缓存。地图、配置、模板、依赖、缩略图变化重新校验。决策、显式变更集、服务和失败重试走完整流程。
+- 支持 Codex Stop 的受信任项目可从 Skill 目录执行 `python3 scripts/sync_map.py init 项目目录 --hook`。只在该项目 .codex/hooks.json 追加 Stop 命令，保留已有钩子。按宿主提示审阅并在新会话确认启用。正常结束只返回空 JSON，失败最多请求一次续处理。不发送对话内容。没有 Hook 仍保留项目规则，手动决策仍由 AI 登记。
+- Hook 使用安装时的绝对路径。搬迁前移除对应 .file-map/scripts/hook.py 的 Stop 项，在新位置重新注册。关闭时同样只移除此项。已有项目用新版 Skill 的 init 更新本地脚本和维护规则。不要把 .file-map/、.codex/ 或项目资料回传 Skill 仓库。

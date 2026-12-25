@@ -92,11 +92,11 @@ def insert(m, path, cfg, ids):
     pm = m["meta"].get("role") == "pm"
     sections = {s["id"]: s for s in m["sections"]}
     opts = cfg["files"].get(path, {})
-    sid = opts.get("section", classify(path, pm))
+    sid = opts.get("section", classify(path, pm, cfg))
     sec = sections.get(sid)
     if not sec or sec["type"] == "timeline":
         raise ValueError("请在 config.json 的 files 中指定有效卡片分区 " + path)
-    base, ver = family(path)
+    base, ver = family(path, cfg)
     card = None
     if opts.get("card"):
         card = next((c for s in sections.values() for c in cards(s) if c["id"] == opts["card"]), None)
@@ -104,9 +104,9 @@ def insert(m, path, cfg, ids):
             raise ValueError("找不到指定卡片 " + opts["card"])
     else:
         matches = [c for s in sections.values() for c in cards(s)
-                   if any(local(v["href"]) and family(local(v["href"]))[0].lower() == base.lower()
+                   if any(local(v["href"]) and family(local(v["href"]), cfg)[0].lower() == base.lower()
                           and Path(local(v["href"])).suffix.lower() == Path(path).suffix.lower()
-                          and (ver or family(local(v["href"]))[1])
+                          and (ver or family(local(v["href"]), cfg)[1])
                           for v in c["versions"]) and (not opts.get("section") or sec is s)]
         if len(matches) == 1:
             card = matches[0]
@@ -146,7 +146,7 @@ def insert(m, path, cfg, ids):
     if ver:
         rank = tuple(map(int, ver[1:].split(".")))
         for i, other in enumerate(card["versions"]):
-            tag = family(local(other["href"]) or "")[1]
+            tag = family(local(other["href"]) or "", cfg)[1]
             if tag and tuple(map(int, tag[1:].split("."))) > rank:
                 index = i + 1
     card["versions"].insert(index, v)
@@ -194,8 +194,8 @@ def reconcile(m, cfg, state, files, args):
             v["href"] = link(target) + suffix(original)
             if v["title"] in {Path(path).stem, Path(path).name}:
                 v["title"] = Path(target).name if v["title"] == Path(path).name else Path(target).stem
-            if c and c["name"] in {family(path)[0], Path(path).stem, Path(path).name}:
-                c["name"] = family(target)[0]
+            if c and c["name"] in {family(path, cfg)[0], Path(path).stem, Path(path).name}:
+                c["name"] = family(target, cfg)[0]
             redirects[original] = v["href"]
         seen.add(target)
     for s in m["sections"]:

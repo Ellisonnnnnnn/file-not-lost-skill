@@ -11,7 +11,7 @@
      其余字节（CSS / 渲染器 / 交互）不得手改。
      改完壳请跑 scripts/rehash_shell.py 重算下面的指纹，
      否则 build_map.py 会以「壳被改动」为由拒绝构建。
-     css-sha256: 2bac502e17c4a3e3
+     css-sha256: 27ece3cfd24d9d0b
      js-sha256: 386b54a6fb8f591a
      ============================================================ -->
 <style>
@@ -95,11 +95,10 @@
     color:var(--n6); font-size:11px; line-height:18px; font-weight:500;
   }
   /* 空分区：分区保留、内容留白，不用占位卡凑数 */
-  .sempty{
-    margin:0 0 4px; padding:16px 18px; border:1.5px dashed var(--n4);
-    border-radius:var(--r); background:transparent;
-    color:var(--n5); font-size:12.5px; line-height:20px;
-  }
+  .sempty{display:flex; align-items:center; justify-content:center; gap:8px;
+    min-height:36px; color:var(--n6); font-size:12.5px; line-height:20px}
+  .sempty svg{width:19px; height:19px; color:var(--n5)}
+  .subgroup .sempty{margin-top:12px}
   .d-grid:empty{display:none}
 
   /* ---------- 二级分类（其他文件） ---------- */
@@ -453,7 +452,6 @@
   .d-row:has(button.d-bar) .hero::before{inset:8px 6px 14px; background:var(--n1)}
   .is-multi:hover .d-row .hero::before{transform:translateY(-3px)}
   .d-row .d-bar b{font-weight:500}
-  .d-row .map-details{grid-column:1/-1}
   .d-row .row-meta{font-size:11.5px; color:var(--n6); white-space:nowrap}
   @media(max-width:620px){.d-row .row-meta{display:none}.d-row .d-bar{gap:5px}}
 
@@ -816,12 +814,7 @@ var MAP = __MAP_JSON__;
   /* ---- 分区 ---- */
   (function renderSections(){
     var html = (MAP.sections || []).map(function(sec){
-      /* 空区也要展开：折叠起来会把「这里没东西」藏成一个看起来有内容的标题 */
-      var has = sec.type === 'lead'   ? !!sec.item
-              : sec.type === 'grid'   ? !!(sec.items && sec.items.length)
-              : sec.type === 'timeline' ? !!(sec.days && sec.days.length)
-              : !!(sec.groups && sec.groups.length);
-      var fold = !!sec.collapsible && has;
+      var fold = !!sec.collapsible;
       var head = '<div class="shead"' + (fold
           ? ' role="button" tabindex="0" aria-expanded="false" aria-controls="' + esc(sec.id) + '-body"'
           : '') + '>'
@@ -830,7 +823,7 @@ var MAP = __MAP_JSON__;
         + (fold ? '<span class="chev">' + CHEVB + '</span>' : '')
         + '</div>';
       var body = '';
-      var emp = '<div class="sempty">暂无内容</div>';
+      var emp = '<div class="sempty">' + DOCI + '暂无' + esc(sec.title) + '</div>';
 
       if (sec.type === 'lead'){
         var side = sec.side || {};
@@ -842,7 +835,8 @@ var MAP = __MAP_JSON__;
                 : '')
           +   (side.path ? '<div class="lpath">' + esc(side.path) + '</div>' : '')
           + '</div>';
-        body += '<div class="lead">'
+        var hasSide = side.body || side.path || (side.tags && side.tags.length);
+        body += !sec.item && !hasSide ? emp : '<div class="lead">'
           + (sec.item
                 ? '<div class="d-grid" id="host-' + esc(sec.id) + '" style="grid-template-columns:1fr"></div>'
                 : '<div>' + emp + '</div>')
@@ -1377,12 +1371,13 @@ var MAP = __MAP_JSON__;
 
 <script>
 (function(){
-  var KEY='idx-open-sections';
+  var KEY='idx-open-sections:'+location.pathname;
   function readOpen(){ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } }
   function saveOpen(ids){ try{ localStorage.setItem(KEY, JSON.stringify(ids)); }catch(e){} }
   var sections=[].slice.call(document.querySelectorAll('section.collapsible'));
   function setOpen(sec, open, persist){
     sec.classList.toggle('open', open);
+    sec.querySelector('.sec-body').toggleAttribute('inert', !open);
     var head=sec.querySelector('.shead');
     if(head) head.setAttribute('aria-expanded', open?'true':'false');
     if(persist!==false){
@@ -1422,7 +1417,11 @@ var MAP = __MAP_JSON__;
       var top=secs[i].getBoundingClientRect().top+window.scrollY;
       if(top<=probe) idx=i;
     }
-    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-8) idx=secs.length-1;
+    if(document.documentElement.scrollHeight<=window.innerHeight){
+      idx=Math.max(0,links.findIndex(function(a){return a.hash===location.hash}));
+    } else if(window.scrollY>0 && window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-8){
+      idx=secs.length-1;
+    }
     if(idx===cur) return;
     cur=idx;
     links.forEach(function(a,i){ a.classList.toggle('on', i===idx); });
@@ -1430,22 +1429,51 @@ var MAP = __MAP_JSON__;
   function onScroll(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=null; sync(); }); }
   window.addEventListener('scroll',onScroll,{passive:true});
   window.addEventListener('resize',onScroll);
+  window.addEventListener('hashchange',onScroll);
   sync();
 })();
 </script>
 <!-- MAP-DETAILS -->
 <style>
-.map-details{margin:0 12px 12px; padding-top:9px; border-top:1px solid var(--n2);
-  display:flex; gap:6px; flex-wrap:wrap; font-size:12px; cursor:default}
-.map-details a,.map-details span{display:inline-flex; align-items:center; gap:6px; padding:4px 7px;
-  color:var(--n7); background:var(--n1); border-radius:6px; overflow-wrap:anywhere}
+.map-trigger{position:absolute; top:7px; right:7px; z-index:3; display:flex; gap:5px;
+  align-items:center; background:white; color:var(--b7); border:1px solid var(--n3);
+  border-radius:6px; padding:4px 7px; line-height:15px; font-family:inherit;
+  font-size:11px; cursor:pointer; box-shadow:0 1px 4px #28456a15}
+.map-trigger:hover,.map-trigger:focus-visible{background:var(--b1); border-color:#a3cafa}
+.d-stack.is-open .map-trigger{visibility:hidden}
+@media (hover:none),(pointer:coarse){.d-info+.map-trigger{right:42px; min-height:28px}}
+.d-row:has(~.map-trigger){padding-right:88px}
+.d-row~.map-trigger{top:50%; transform:translateY(-50%); border-color:transparent; box-shadow:none}
+.map-dialog{width:min(440px,calc(100vw - 32px)); padding:0; border:0; border-radius:14px;
+  color:var(--n8); box-shadow:0 16px 60px #1d38512b}
+.map-dialog::backdrop{background:#28344345; backdrop-filter:blur(3px)}
+.map-dialog header{display:flex; align-items:center; gap:12px; padding:14px 18px;
+  border-bottom:1px solid var(--n2); font-size:15px; font-weight:600; overflow-wrap:anywhere}
+.map-dialog button{margin-left:auto; border:none; background:var(--n1); border-radius:6px;
+  min-width:28px; height:28px; font-size:18px; color:var(--n7); cursor:pointer}
+.map-dialog button:hover{color:var(--b7)}
+.map-details{max-height:65vh; overflow:auto; padding:6px 10px 12px; font-size:13px}
+.map-details h3{margin:10px 10px 4px; font-size:12px; color:var(--n6)}
+.map-details a,.map-details span{display:flex; align-items:center; gap:12px; padding:9px 10px;
+  color:var(--n7); border-radius:7px; overflow-wrap:anywhere}
+.map-details a:after{content:"↗"; margin-left:auto; color:var(--b7)}
 .map-details a:hover{background:var(--b1); color:var(--b7)}
-.map-details img{width:46px; height:29px; object-fit:cover; border-radius:3px}
-.map-details .chosen{color:#186F47; background:#ECF8F1}
-.map-details .offline{color:#995800; background:#FFF6E4}
+.map-details img{width:72px; height:45px; object-fit:cover; object-position:top;
+  border-radius:5px; border:1px solid var(--n3); flex:none}
+.map-details .chosen{color:#186F47}
+.map-details .offline{color:#995800}
 </style>
+<dialog class="map-dialog" aria-labelledby="map-dialog-title">
+  <header><span id="map-dialog-title"></span><button type="button" aria-label="关闭">×</button></header>
+  <div class="map-details"></div>
+</dialog>
 <script>
 (function(){
+  var dialog=document.querySelector('.map-dialog');
+  var box=dialog.querySelector('.map-details');
+  dialog.querySelector('button').onclick=function(){dialog.close()};
+  dialog.addEventListener('click',function(e){if(e.target===dialog) dialog.close()});
+  dialog.addEventListener('close',function(){box.replaceChildren()});
   var byId = new Map();
   MAP.sections.forEach(function(s){
     function add(c){byId.set(c.id,c)}
@@ -1456,11 +1484,33 @@ var MAP = __MAP_JSON__;
   function describe(record){
     return Object.keys(record.partial||{}).map(function(k){return record.partial[k]+' · '+k});
   }
+  function visibleVersions(c){
+    return c.versions.filter(function(v){return !(c.removed||[]).includes(v.v)});
+  }
   function decorate(stack){
-    var c=byId.get(stack.dataset.id), box=document.createElement('div');
-    if(!c || stack.querySelector('.map-details')) return;
-    box.className='map-details';
-    box.addEventListener('click',function(e){e.stopPropagation()});
+    var c=byId.get(stack.dataset.id);
+    if(!c || stack.querySelector('.map-trigger')) return;
+    var versions=visibleVersions(c);
+    var count=versions.reduce(function(n,v){return n+(v.routes||[]).length},0);
+    var offline=versions.some(function(v){return v.online===false});
+    if(!count && !versions.some(function(v,i){
+      return (i && v.status) || describe(v).length || 'online' in v || v.fallback;
+    })) return;
+    var button=document.createElement('button');
+    button.type='button';
+    button.className='map-trigger';
+    button.textContent=offline?'服务离线':count?'子页面 '+count:'详情';
+    button.setAttribute('aria-haspopup','dialog');
+    button.setAttribute('aria-label',c.name+' · '+button.textContent);
+    button.addEventListener('click',function(e){
+      e.stopPropagation();
+      showDetails(c,count);
+    });
+    stack.appendChild(button);
+  }
+  function showDetails(c,count){
+    document.getElementById('map-dialog-title').textContent=c.name+(count?' · 子页面':' · 详情');
+    box.replaceChildren();
     function chip(text,href,thumb,tone){
       var el=document.createElement(href?'a':'span');
       if(href){el.href=href; el.target='_blank'; el.rel='noopener'}
@@ -1471,21 +1521,28 @@ var MAP = __MAP_JSON__;
       }
       el.appendChild(document.createTextNode(text)); el.className=tone||''; box.appendChild(el);
     }
-    c.versions.filter(function(v){return !(c.removed||[]).includes(v.v)}).forEach(function(v,i){
-      var prefix=c.versions.length>1?v.v+' · ':'';
-      if(i && v.status) chip(prefix+v.status,v.href);
-      describe(v).forEach(function(d){chip(prefix+d,v.href,null,'chosen')});
+    var versions=visibleVersions(c);
+    versions.forEach(function(v,i){
+      var start=box.childElementCount;
+      if(i && v.status) chip(v.status,v.href);
+      describe(v).forEach(function(d){chip(d,v.href,null,'chosen')});
       if('online' in v) chip(v.online?'本地服务可用':'本地服务未启动',null,null,v.online?'':'offline');
       if(v.fallback) chip('离线打开',v.fallback);
       (v.routes||[]).forEach(function(r){
-        var labels=[prefix+r.label,r.recommended?'推荐':'',r.status].concat(describe(r));
+        var labels=[r.label||r.key,r.recommended?'推荐':'',r.status].concat(describe(r));
         var manual=r.key.startsWith('@');
         if(manual) labels.push(r.thumb?'查看截图':'打开原页');
         chip(labels.filter(Boolean).join(' · '),manual && r.thumb?'./thumbs/'+encodeURIComponent(r.thumb)+'.jpg':r.href,
           r.thumb,r.status==='已采纳'||r.status==='已合并'||describe(r).length?'chosen':'');
       });
+      if(versions.length>1 && box.childElementCount>start){
+        var heading=document.createElement('h3');
+        heading.textContent=v.v+(i?'':' · 当前版本');
+        box.insertBefore(heading,box.children[start]);
+      }
     });
-    if(box.childElementCount) stack.querySelector('.d-card').appendChild(box);
+    dialog.showModal();
+    box.scrollTop=0;
   }
   document.querySelectorAll('.d-stack').forEach(decorate);
   new MutationObserver(function(records){

@@ -1,0 +1,5 @@
+interface:
+  display_name: "文件不迷路"
+  short_description: "建立、查询和维护项目文件地图，跟踪设计稿、原型和文档的版本变化"
+policy:
+  allow_implicit_invocation: true

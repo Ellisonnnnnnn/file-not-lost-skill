@@ -217,6 +217,87 @@ class Project(unittest.TestCase):
         self.put("空白.html", "<body></body>")
         self.assertIn("空白", self.sync(code=2).stderr)
 
+    @unittest.skipUnless(os.getenv("FILE_MAP_BROWSER"), "requires Playwright and Chrome")
+    def test_card_layout(self):
+        self.init("--no-previews")
+        page = self.root / "文件地图.html"
+        empty = self.root.parent / "empty.html"
+        empty.write_bytes(page.read_bytes())
+        def add(name, count):
+            self.put(name + ".html", "".join(f'<section id="{k}"></section>' for k in "ABCDEF"[:count]))
+        add("设计主稿-v1", 3)
+        add("设计主稿-v2", 4)
+        for i in range(4):
+            add(f"方案{i}", 2*i)
+        self.sync()
+        subprocess.run(["node", str(Path(__file__).with_name("layout.cjs")),
+                        empty.as_uri(), page.as_uri()], check=True, timeout=60)
+
+    def test_quiet_and_query(self):
+        self.init("--no-previews")
+        self.assertEqual(self.sync("--quiet").stdout, "")
+        for i in range(20):
+            self.put(f"产出{i}.html", '<section id="B"></section>')
+        self.assertIn("+20", self.sync("--quiet").stdout)
+        before = self.times()
+        self.assertEqual(self.sync("--quiet").stdout, "")
+        self.assertEqual(before, self.times())
+        self.sync("--quiet", "--file", "产出1.html", "--route", "#B",
+                  "--status", "已采纳", "--scope", "头部")
+        out = self.run_cli(".file-map/scripts/query_map.py", "产出1.html", "--route", "#B")
+        self.assertEqual(json.loads(out.stdout)["items"][0]["partial"], {"头部": "已采纳"})
+        self.put("产出1.html", "edited")
+        self.assertIn("~1", self.sync("--quiet").stdout)
+        (self.root/"产出1.html").rename(self.root/"改名.html")
+        self.assertIn("moved=1", self.sync("--quiet").stdout)
+        (self.root/"改名.html").unlink()
+        self.assertIn("-1", self.sync("--quiet").stdout)
+
+    def test_stop(self):
+        self.put(".codex/hooks.json", '{"hooks":{"Stop":[{"hooks":[]}]}}')
+        self.init("--no-previews", "--hook")
+        self.init("--hook")
+        groups = self.read(".codex/hooks.json")["hooks"]["Stop"]
+        self.assertEqual(len(groups), 2)
+        def stop(active=False):
+            return json.loads(subprocess.check_output(groups[1]["hooks"][0]["command"], shell=True,
+                cwd=self.root, input=json.dumps({"cwd":str(self.root),"stop_hook_active":active}), text=True))
+        self.put("测试方案页.html", '<p>hello</p>')
+        self.put("正式方案.html", '<p>hello</p>')
+        self.assertEqual(stop(), {})
+        self.assertIn("正式方案", str(self.read()))
+        self.put("map.json", "{broken")
+        self.assertEqual(stop()["decision"], "block")
+        self.assertNotIn("decision",stop(True))
+
+    def test_fast_path(self):
+        self.put("看板.html", '<link rel="stylesheet" href="ui.css">')
+        self.put("ui.css", "body{}")
+        self.init("--no-previews")
+        before = self.times()
+        # Fail if the unchanged path reads page data, renders, or checks previews.
+        probe = """import sys
+sys.path.insert(0, '.file-map/scripts')
+import sync_map
+def fail(*a, **kw):
+    raise AssertionError("unexpected full sync")
+sync_map.map_block = sync_map.preview = sync_map.render = fail
+sys.argv = ["probe", "sync", ".", "--quiet"]
+sys.exit(sync_map.main())"""
+        self.run_cli("-c", probe)
+        self.assertEqual(self.times(), before)
+        self.put("ui.css", "body{color:blue}")
+        self.run_cli("-c", probe, code=1)
+        self.sync("--quiet")
+        self.run_cli("-c", probe)
+        m = self.read()
+        m["sections"][1]["items"][0]["versions"][0]["thumb"] = "缺少的截图"
+        self.put("map.json", json.dumps(m))
+        for _ in range(2):
+            failure = self.sync("--quiet", code=1)
+            self.assertIn("缩略图缺失", failure.stderr)
+        self.assertTrue(self.read(".file-map/issues.json")["errors"])
+
 
 if __name__ == "__main__":
     unittest.main()

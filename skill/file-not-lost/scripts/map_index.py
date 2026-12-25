@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
+from file_naming import parse_name
 from scan_files import SKIP_DIRS, is_snapshot
 
 HTML = {".htm", ".html"}
@@ -40,7 +41,10 @@ def inside(root, path):
     return p
 
 
-def family(path):
+def family(path, cfg=None):
+    parsed = parse_name(path, cfg) if cfg else None
+    if parsed:
+        return parsed[:2]
     stem = re.sub(r"[-_ ]?20\d{6}(?:-\d{4})?$", "", Path(path).stem)
     match = VER.search(stem)
     base = stem[:match.start()] if match else stem
@@ -48,8 +52,9 @@ def family(path):
     return base or stem, ("v" + match[1] if match else "")
 
 
-def classify(path, pm):
-    s = path.lower()
+def classify(path, pm, cfg=None):
+    parsed = parse_name(path, cfg) if cfg else None
+    s = parsed[2].lower() if parsed else path.lower()
     if pm:
         if re.search(r"prd|需求|范围", s):
             return "s1"
